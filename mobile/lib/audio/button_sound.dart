@@ -1,0 +1,17 @@
+import 'package:bed_care/audio/button_sound_player.dart';
+import 'package:bed_care/state/app_state.dart';
+
+abstract final class ButtonSound {
+  static DateTime? _handledAt;
+
+  static bool get handledJustNow {
+    final at = _handledAt;
+    if (at == null) return false;
+    return DateTime.now().difference(at) < const Duration(milliseconds: 250);
+  }
+
+  static void play(ButtonSoundLevel level) {
+    _handledAt = DateTime.now();
+    playButtonTone(level.gain);
+  }
+}

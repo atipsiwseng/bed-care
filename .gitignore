@@ -1,0 +1,23 @@
+# Wi-Fi, camera, and push secrets stay on this machine.
+**/secrets.h
+supabase/push-keys
+supabase/_gen_vapid.py
+
+# Manuals include patient screenshots.
+*.docx
+
+# Tooling and build output
+**/.pio/
+**/.dart_tool/
+**/build/
+**/.gradle/
+**/.idea/
+*.iml
+mobile/.flutter-plugins
+mobile/.flutter-plugins-dependencies
+mobile/.packages
+mobile/.metadata
+mobile/android/local.properties
+mobile/ios/Pods/
+mobile/ios/.symlinks/
+mobile/ios/Flutter/ephemeral/

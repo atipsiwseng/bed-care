@@ -1,0 +1,42 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <uses-permission android:name="android.permission.INTERNET"/>
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE"/>
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE"/>
+    <uses-permission android:name="android.permission.WAKE_LOCK"/>
+    <uses-permission android:name="com.example.bed_care.WATCH"/>
+
+    <queries>
+        <package android:name="com.example.bed_care"/>
+    </queries>
+
+    <application
+        android:label="เตียงดูแล"
+        android:allowBackup="false"
+        android:icon="@drawable/ic_alert">
+        <service
+            android:name=".WatchService"
+            android:exported="true"
+            android:foregroundServiceType="specialUse"
+            android:permission="com.example.bed_care.WATCH"
+            android:stopWithTask="false">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="Keep caregiver emergency alerts after the main app is closed"/>
+        </service>
+        <activity
+            android:name=".WatchPermission"
+            android:exported="true"
+            android:excludeFromRecents="true"
+            android:permission="com.example.bed_care.WATCH"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar"/>
+        <receiver
+            android:name=".WatchBoot"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED"/>
+            </intent-filter>
+        </receiver>
+    </application>
+</manifest>
