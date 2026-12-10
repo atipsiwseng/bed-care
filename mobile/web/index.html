@@ -44,6 +44,82 @@
       return bytes;
     }
 
+    let bedCareAudio = null;
+    let bedCareHeardAt = 0;
+
+    function bedCarePoint(event) {
+      if (typeof event.clientX === 'number') return [event.clientX, event.clientY];
+      const touch = event.changedTouches && event.changedTouches[0];
+      if (!touch) return null;
+      return [touch.clientX, touch.clientY];
+    }
+
+    function bedCareTone() {
+      const context = bedCareAudio || (bedCareAudio = new AudioContext());
+      if (context.state === 'suspended') context.resume();
+      const osc = context.createOscillator();
+      const amp = context.createGain();
+      const now = context.currentTime;
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(880, now);
+      amp.gain.setValueAtTime(0.9, now);
+      amp.gain.linearRampToValueAtTime(0.001, now + 0.18);
+      osc.connect(amp);
+      amp.connect(context.destination);
+      osc.start(now);
+      osc.stop(now + 0.2);
+    }
+
+    function bedCareSpeak(text) {
+      if (!window.speechSynthesis || !text) return;
+      const synth = window.speechSynthesis;
+      synth.resume();
+      const utterance = new SpeechSynthesisUtterance(text);
+      utterance.rate = 0.9;
+      utterance.volume = 1;
+      const voices = synth.getVoices();
+      for (let i = 0; i < voices.length; i++) {
+        const lang = (voices[i].lang || '').toLowerCase();
+        if (lang.indexOf('th') === 0) {
+          utterance.voice = voices[i];
+          utterance.lang = voices[i].lang;
+          break;
+        }
+      }
+      if (!utterance.voice) utterance.lang = 'th-TH';
+      synth.speak(utterance);
+    }
+
+    window.bedCareHear = function (text) {
+      const now = Date.now();
+      if (now - bedCareHeardAt < 400) return;
+      bedCareHeardAt = now;
+      try { bedCareTone(); } catch (error) {}
+      try { bedCareSpeak(text); } catch (error) {}
+    };
+
+    function bedCareOnRelease(event) {
+      if (typeof window.bedCarePhraseAt !== 'function') return;
+      const point = bedCarePoint(event);
+      if (!point) return;
+      let x = point[0];
+      let y = point[1];
+      const host = document.querySelector('flutter-view');
+      if (host) {
+        const rect = host.getBoundingClientRect();
+        x -= rect.left;
+        y -= rect.top;
+      }
+      let phrase = '';
+      try { phrase = window.bedCarePhraseAt(x, y) || ''; } catch (error) { return; }
+      if (!phrase) return;
+      window.bedCareHear(phrase);
+    }
+
+    document.addEventListener('pointerup', bedCareOnRelease, true);
+    document.addEventListener('touchend', bedCareOnRelease, true);
+    if (window.speechSynthesis) window.speechSynthesis.getVoices();
+
     window.bedCareEnablePush = async function (publicKey) {
       if (!('serviceWorker' in navigator) || !('PushManager' in window)) return null;
       const permission = await Notification.requestPermission();
