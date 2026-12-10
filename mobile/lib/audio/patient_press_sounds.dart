@@ -1,4 +1,5 @@
 import 'package:bed_care/audio/button_sound.dart';
+import 'package:bed_care/audio/press_speech_hook.dart';
 import 'package:bed_care/state/app_scope.dart';
 import 'package:bed_care/state/session_controller.dart';
 import 'package:flutter/material.dart';
@@ -11,11 +12,17 @@ class PatientPressSounds extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    installPressSpeech((x, y) {
+      if (!context.mounted) return null;
+      return _phrase(context, Offset(x, y), View.of(context).viewId);
+    });
     return Listener(
       behavior: HitTestBehavior.translucent,
-      onPointerDown: (event) {
-        _onPress(context, event.position, View.of(context).viewId);
-      },
+      onPointerDown: pressSpeechOnDom
+          ? null
+          : (event) {
+              _onPress(context, event.position, View.of(context).viewId);
+            },
       child: child,
     );
   }
@@ -25,12 +32,16 @@ class PatientPressSounds extends StatelessWidget {
     final state = AppScope.of(context);
     if (session.phase != SessionPhase.ready || state.caregiverMode) return;
     if (!state.buttonSound || ButtonSound.handledJustNow) return;
-    final phrase = _phrase(position, viewId);
+    final phrase = _phrase(context, position, viewId);
     if (phrase == null) return;
     ButtonSound.play(state.buttonSoundLevel, phrase: phrase);
   }
 
-  String? _phrase(Offset position, int viewId) {
+  String? _phrase(BuildContext context, Offset position, int viewId) {
+    final session = SessionScope.of(context);
+    final state = AppScope.of(context);
+    if (session.phase != SessionPhase.ready || state.caregiverMode) return null;
+    if (!state.buttonSound) return null;
     final result = HitTestResult();
     WidgetsBinding.instance.hitTestInView(result, position, viewId);
     for (final entry in result.path) {
