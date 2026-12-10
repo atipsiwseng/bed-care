@@ -7,6 +7,7 @@ import 'package:bed_care/state/app_state.dart';
 import 'package:bed_care/state/bed_link.dart';
 import 'package:bed_care/state/session_controller.dart';
 import 'package:bed_care/theme/app_theme.dart';
+import 'package:bed_care/widgets/ios_home_prompt.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -97,13 +98,15 @@ class _BedCareAppState extends State<BedCareApp> {
           builder: (context, child) {
             final state = AppScope.of(context);
             final scale = state.caregiverMode ? 1.0 : state.displaySize.textScale;
-            return PatientPressSounds(
-              child: MediaQuery(
-                data: MediaQuery.of(context).copyWith(
-                  textScaler: TextScaler.linear(scale),
-                  boldText: !state.caregiverMode && scale > 1,
+            return IosHomePrompt(
+              child: PatientPressSounds(
+                child: MediaQuery(
+                  data: MediaQuery.of(context).copyWith(
+                    textScaler: TextScaler.linear(scale),
+                    boldText: !state.caregiverMode && scale > 1,
+                  ),
+                  child: child ?? const SizedBox.shrink(),
                 ),
-                child: child ?? const SizedBox.shrink(),
               ),
             );
           },
