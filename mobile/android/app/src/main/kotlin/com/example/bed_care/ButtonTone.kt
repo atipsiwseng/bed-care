@@ -1,6 +1,10 @@
 package com.example.bed_care
 
+import android.content.Context
 import android.media.AudioAttributes
+import android.os.Bundle
+import android.speech.tts.TextToSpeech
+import java.util.Locale
 import android.media.AudioFormat
 import android.media.AudioTrack
 import kotlin.math.PI
@@ -52,5 +56,40 @@ object ButtonTone {
             .build()
         audio.write(pcm, 0, pcm.size)
         return audio
+    }
+}
+
+object ButtonSpeech {
+    private var engine: TextToSpeech? = null
+    private var ready = false
+    private var pending: Pair<String, Float>? = null
+
+    fun speak(context: Context, text: String, volume: Float) {
+        val spoken = text.trim()
+        if (spoken.isEmpty()) return
+        val level = volume.coerceIn(0f, 1f)
+        val current = engine
+        if (current == null) {
+            pending = spoken to level
+            engine = TextToSpeech(context.applicationContext) { status ->
+                ready = status == TextToSpeech.SUCCESS
+                engine?.language = Locale("th", "TH")
+                val next = pending
+                pending = null
+                if (ready && next != null) say(next.first, next.second)
+            }
+            return
+        }
+        if (!ready) {
+            pending = spoken to level
+            return
+        }
+        say(spoken, level)
+    }
+
+    private fun say(text: String, volume: Float) {
+        val params = Bundle()
+        params.putFloat(TextToSpeech.Engine.KEY_PARAM_VOLUME, volume)
+        engine?.speak(text, TextToSpeech.QUEUE_FLUSH, params, "button")
     }
 }

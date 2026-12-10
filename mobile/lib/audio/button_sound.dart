@@ -10,8 +10,9 @@ abstract final class ButtonSound {
     return DateTime.now().difference(at) < const Duration(milliseconds: 250);
   }
 
-  static void play(ButtonSoundLevel level) {
+  static void play(ButtonSoundLevel level, {String phrase = 'เสียงปุ่ม'}) {
     _handledAt = DateTime.now();
-    playButtonTone(level.gain);
+    final spoken = phrase.trim();
+    speakButton(spoken.isEmpty ? 'เสียงปุ่ม' : spoken, level.gain);
   }
 }

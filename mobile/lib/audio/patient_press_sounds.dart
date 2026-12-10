@@ -24,25 +24,51 @@ class PatientPressSounds extends StatelessWidget {
     final session = SessionScope.of(context);
     final state = AppScope.of(context);
     if (session.phase != SessionPhase.ready || state.caregiverMode) return;
-    if (ButtonSound.handledJustNow || !_isButton(position, viewId)) return;
-    if (!state.buttonSound) return;
-    ButtonSound.play(state.buttonSoundLevel);
+    if (!state.buttonSound || ButtonSound.handledJustNow) return;
+    final phrase = _phrase(position, viewId);
+    if (phrase == null) return;
+    ButtonSound.play(state.buttonSoundLevel, phrase: phrase);
   }
 
-  bool _isButton(Offset position, int viewId) {
+  String? _phrase(Offset position, int viewId) {
     final result = HitTestResult();
     WidgetsBinding.instance.hitTestInView(result, position, viewId);
     for (final entry in result.path) {
       final target = entry.target;
       if (target is! RenderSemanticsAnnotations) continue;
       final properties = target.properties;
-      if (properties.enabled == false) continue;
-      if (properties.button == true ||
+      final actionable = properties.button == true ||
+          properties.onTap != null ||
           properties.toggled != null ||
-          properties.checked != null) {
-        return true;
-      }
+          properties.checked != null;
+      if (!actionable) continue;
+      if (properties.enabled == false) return null;
+      final label = properties.label?.trim();
+      if (label != null && label.isNotEmpty) return _clip(label);
+      return _clip(_firstParagraph(target) ?? 'ปุ่ม');
     }
-    return false;
+    return null;
+  }
+
+  String? _firstParagraph(RenderObject node) {
+    String? found;
+    void visit(RenderObject current) {
+      if (found != null) return;
+      if (current is RenderParagraph) {
+        final text = current.text.toPlainText().replaceAll(RegExp(r'\s+'), ' ').trim();
+        if (text.isNotEmpty) found = text;
+        return;
+      }
+      current.visitChildren(visit);
+    }
+
+    visit(node);
+    return found;
+  }
+
+  String _clip(String text) {
+    final compact = text.replaceAll(RegExp(r'\s+'), ' ').trim();
+    if (compact.length <= 48) return compact;
+    return compact.substring(0, 48);
   }
 }

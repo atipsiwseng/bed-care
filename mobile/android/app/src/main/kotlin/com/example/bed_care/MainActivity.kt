@@ -14,6 +14,14 @@ class MainActivity : FlutterActivity() {
                         ButtonTone.play(call.argument<Double>("gain") ?: 0.7)
                         result.success(null)
                     }
+                    "speak" -> {
+                        ButtonSpeech.speak(
+                            this,
+                            call.argument<String>("text") ?: "",
+                            (call.argument<Double>("volume") ?: 0.7).toFloat(),
+                        )
+                        result.success(null)
+                    }
                     else -> result.notImplemented()
                 }
             }

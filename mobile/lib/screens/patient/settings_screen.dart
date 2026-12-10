@@ -48,7 +48,7 @@ class SettingsScreen extends StatelessWidget {
           ),
           const SizedBox(height: 4),
           const Text(
-            'ได้ยินเสียงสั้น ๆ ทุกครั้งที่กด ใช้เฉพาะหน้าคนไข้',
+            'ได้ยินชื่อปุ่มทุกครั้งที่กด ใช้เฉพาะหน้าคนไข้',
             style: TextStyle(fontSize: 14, height: 1.4, color: AppColors.muted),
           ),
           const SizedBox(height: 12),
@@ -101,7 +101,7 @@ class SettingsScreen extends StatelessWidget {
 
 Future<void> _toggleSound(BuildContext context, bool enabled) async {
   final level = AppScope.of(context).buttonSoundLevel;
-  if (enabled) ButtonSound.play(level);
+  if (enabled) ButtonSound.play(level, phrase: 'เปิดเสียง');
   try {
     await SessionScope.of(context).setButtonSound(enabled);
   } on CareException catch (error) {
@@ -132,14 +132,11 @@ class _SoundOption extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Listener(
-      behavior: HitTestBehavior.opaque,
-      onPointerDown: (_) => ButtonSound.play(level),
-      child: SoftSurface(
-        radius: 18,
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-        onTap: () => _select(context),
-        child: Row(
+    return SoftSurface(
+      radius: 18,
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+      onTap: () => _select(context),
+      child: Row(
           children: [
             Icon(
               selected
@@ -170,7 +167,6 @@ class _SoundOption extends StatelessWidget {
             ),
           ],
         ),
-      ),
     );
   }
 

@@ -1,24 +1,35 @@
+import 'dart:js_interop';
+
 import 'package:web/web.dart';
 
-AudioContext? _audio;
+SpeechSynthesisVoice? _thaiVoice;
 
-void playButtonTone(double gain) {
+void speakButton(String text, double volume) {
+  final spoken = text.trim();
+  if (spoken.isEmpty) return;
   try {
-    final context = _audio ??= AudioContext();
-    if (context.state == 'suspended') {
-      context.resume();
-    }
-    final osc = context.createOscillator();
-    final amp = context.createGain();
-    final now = context.currentTime;
-    final level = gain.clamp(0.05, 1.0);
-    osc.type = 'sine';
-    osc.frequency.setValueAtTime(1320, now);
-    amp.gain.setValueAtTime(level, now);
-    amp.gain.exponentialRampToValueAtTime(0.001, now + 0.05);
-    osc.connect(amp);
-    amp.connect(context.destination);
-    osc.start(now);
-    osc.stop(now + 0.055);
+    final synth = window.speechSynthesis;
+    synth.resume();
+    if (synth.speaking || synth.pending) synth.cancel();
+    final utterance = SpeechSynthesisUtterance(spoken);
+    utterance.lang = 'th-TH';
+    utterance.rate = 0.92;
+    utterance.volume = volume.clamp(0, 1).toDouble();
+    final voice = _thai(synth);
+    if (voice != null) utterance.voice = voice;
+    synth.speak(utterance);
   } catch (_) {}
+}
+
+SpeechSynthesisVoice? _thai(SpeechSynthesis synth) {
+  final cached = _thaiVoice;
+  if (cached != null) return cached;
+  final voices = synth.getVoices().toDart;
+  for (final voice in voices) {
+    if (voice.lang.toLowerCase().startsWith('th')) {
+      _thaiVoice = voice;
+      return voice;
+    }
+  }
+  return null;
 }
